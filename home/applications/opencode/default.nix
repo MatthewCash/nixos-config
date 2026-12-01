@@ -1,8 +1,31 @@
-{ lib, pkgsUnstable, persistenceHomePath, accentColor, ... }:
+{ config, lib, pkgsUnstable, persistenceHomePath, accentColor, ... }:
 
-{
+let
+    savedSettings = "${lib.removeSuffix "/" persistenceHomePath}${config.home.homeDirectory}/.config/opencode-service.json";
+    liveSettings = "%h/.config/opencode/service.json";
+    coreutils = "${pkgsUnstable.coreutils}/bin";
+    restoreSettings = pkgsUnstable.writeShellScript "restore-opencode-service-settings" ''
+        set -eu
+        if [ ! -e "$1" ] && [ -f "${savedSettings}" ]; then
+            ${coreutils}/install -D -m 0600 "${savedSettings}" "$1"
+        fi
+    '';
+    saveSettings = pkgsUnstable.writeShellScript "save-opencode-service-settings" ''
+        set -eu
+        if [ -f "$1" ]; then
+            tmp=$(${coreutils}/mktemp "${savedSettings}.XXXXXX")
+            trap '${coreutils}/rm -f "$tmp"' EXIT
+            ${coreutils}/install -m 0600 "$1" "$tmp"
+            ${coreutils}/mv -fT "$tmp" "${savedSettings}"
+        fi
+    '';
+in {
     programs.opencode = {
         enable = true;
+        web = {
+            enable = true;
+            extraArgs = [ "--service" ];
+        };
         themes.main = import ./theme.nix { inherit accentColor; };
         extraPackages = [ pkgsUnstable.libnotify ];
         validateFiles = {
@@ -146,6 +169,26 @@
     xdg.configFile = {
         "opencode/cli-plugins/desktop-notifications/tui.ts".source = ./desktop-notifications.ts;
         "opencode/cli-plugins/openai-usage/tui.tsx".source = ./openai-usage.tsx;
+    };
+
+    # OpenCode replaces service.json atomically, so persist a copy, not a symlink.
+    systemd.user = lib.mkIf config.programs.opencode.web.enable {
+        services.opencode-web.Service = {
+            ExecStartPre = "${restoreSettings} ${liveSettings}";
+            ExecStopPost = "${saveSettings} ${liveSettings}";
+        };
+        services.opencode-service-settings = {
+            Unit.Description = "Save OpenCode service settings";
+            Service = {
+                Type = "oneshot";
+                ExecStart = "${saveSettings} ${liveSettings}";
+            };
+        };
+        paths.opencode-service-settings = {
+            Unit.Description = "Watch OpenCode service settings";
+            Path.PathChanged = liveSettings;
+            Install.WantedBy = [ "default.target" ];
+        };
     };
 
     home.persistence."${persistenceHomePath}" = {
