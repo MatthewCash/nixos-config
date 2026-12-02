@@ -37,6 +37,11 @@
             flake = false;
         };
 
+        guitar-rack = {
+            url = "github:MatthewCash/guitar-rack";
+            inputs.nixpkgs.follows = "nixpkgsUnstable";
+        };
+
         kaller = {
             url = "github:MatthewCash/kaller";
             inputs.nixpkgs.follows = "nixpkgsUnstable";

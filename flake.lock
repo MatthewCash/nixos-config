@@ -241,6 +241,26 @@
         "type": "github"
       }
     },
+    "guitar-rack": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgsUnstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796184117,
+        "narHash": "sha256-bAz3F+MBckIa5mrlNSUFmv7rf0TI9QZbwf+zM0oxSb0=",
+        "owner": "MatthewCash",
+        "repo": "guitar-rack",
+        "rev": "dc5bf5215c25981c50a93db61b24a0e87bcc2c89",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MatthewCash",
+        "repo": "guitar-rack",
+        "type": "github"
+      }
+    },
     "hercules-ci-effects": {
       "inputs": {
         "flake-parts": [
@@ -637,6 +657,7 @@
         "disko": "disko",
         "firefox-gnome-theme": "firefox-gnome-theme",
         "firefox-mods": "firefox-mods",
+        "guitar-rack": "guitar-rack",
         "home-manager": "home-manager",
         "impermanence": "impermanence",
         "kaller": "kaller",

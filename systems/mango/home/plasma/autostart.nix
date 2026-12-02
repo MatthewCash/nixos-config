@@ -9,7 +9,7 @@ let
         "org.mozilla.Firefox.floating"
         "prismlauncher-enderscale"
         "korsa"
-        "guitarix"
+        "guitar-rack"
         "korsa-dash"
         "channel-mixer"
         "looper"

@@ -22,7 +22,7 @@ let
         "com.discord.vesktop.personal"
         "com.discord.vesktop.business"
         "korsa-dash"
-        "guitarix"
+        "guitar-rack"
         "channel-mixer"
     ];
 

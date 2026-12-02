@@ -279,9 +279,9 @@ in
             };
         }
         {
-            description = "Position Guitarix";
+            description = "Position Guitar Rack";
             match.window-class = {
-                value = "guitarix";
+                value = "guitar-rack";
                 match-whole = false;
             };
             apply = {

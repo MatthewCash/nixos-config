@@ -57,6 +57,7 @@ builtins.map (path: ../../../home/${path}) [
     ./korsa-dash
     ./audio-buses.nix
     ./applications/korsa.nix
+    ./applications/guitar-rack.nix
     ./piano
 
     ./plasma/mouse.nix
