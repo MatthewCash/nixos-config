@@ -1,4 +1,6 @@
 import { Plugin } from "@opencode/plugin/tui"
+import { execFile } from "node:child_process"
+import { writeSync } from "node:fs"
 
 function cleanText(value: string | undefined, fallback: string, limit: number) {
   const text = (value ?? "")
@@ -18,6 +20,10 @@ function sessionErrorMessage(error: { message: string }) {
 
 function setup(api: Plugin.Context) {
   if (!process.env.KONSOLE_VERSION && process.env.TERM_PROGRAM !== "kgx") return
+
+  // Konsole supports focus reports but OpenCode does not request them here.
+  const konsole = Boolean(process.env.KONSOLE_VERSION && process.stdout.isTTY)
+  if (konsole) writeSync(process.stdout.fd, "\u001b[?1004h")
 
   const active = new Set<string>()
   const errored = new Set<string>()
@@ -44,6 +50,12 @@ function setup(api: Plugin.Context) {
       title,
       message: text,
       notification: { when: "blurred" },
+    }).then((result) => {
+      if (result.notification || result.skipped) return
+      // The terminal notification transport can fail even after a reported blur.
+      execFile("notify-send", ["--app-name=OpenCode", "--", title, text], (error) => {
+        if (error) console.debug("failed to send desktop notification", { error })
+      })
     }).catch((error) => console.debug("failed to send desktop notification", { error }))
   }
 
@@ -93,6 +105,7 @@ function setup(api: Plugin.Context) {
 
   return () => {
     for (const stop of dispose) stop()
+    if (konsole) writeSync(process.stdout.fd, "\u001b[?1004l")
   }
 }
 
