@@ -3,6 +3,7 @@ args @ { pkgsStable, pkgsUnstable, customLib, config, stableLib, persistenceHome
 let
     thunderbird = pkgsUnstable.thunderbird.override {
         extraPolicies = import ./policy.nix args;
+        wmClass = "org.mozilla.Thunderbird";
     };
 
     dconfSettings = stableLib.optionalAttrs (config.gtk.gtk3.theme.name != null) {
@@ -21,6 +22,7 @@ let
                 "org.gnome.SessionManager" = "talk";
                 "org.gtk.vfs.*" = "talk";
                 "org.freedesktop.Notifications" = "talk";
+                "com.canonical.Unity" = "talk";
                 "org.mozilla.thunderbird_default.*" = "own";
             };
             locale.enable = true;
@@ -44,7 +46,7 @@ let
                 bind.dev = [
                     "/sys/class/hidraw"
                     "/sys/devices/virtual/misc/uhid"
-                    (sloth.realpath (sloth.concat' sloth.runtimeDir "/tpm-fido-hidrawnode"))
+                    (sloth.realpath "/dev/tpm-fido-hidrawnode")
                 ];
                 bind.ro = [
                     "/etc/fonts"
